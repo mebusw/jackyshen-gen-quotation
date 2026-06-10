@@ -59,8 +59,8 @@ Logo 位置：**页面右上角**。
    - 公司名称 company_name ("优普丰AI敏捷创新管理咨询")
    - 地址 company_address ("Room A2207, 333 Suhong Road, Minhang District, Shanghai")
    - 电话 company_tel ("+86-21-6380-9913")
-   - 邮箱 company_email (可选)
-   - 口号 company_slogan ("Shanghai UPerform Limited.")
+   - 邮箱 company_email ("service@uperform.cn")
+   - 口号 company_slogan ("Your AI & Agile Organization Performance Partner")
    - 品牌 logo_path（默认填 `logo.png`，脚本会自动在 skill 目录下查找）
 
 2. **客户信息**
