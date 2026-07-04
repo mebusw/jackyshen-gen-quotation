@@ -192,6 +192,21 @@
       text-align: right;
     }
 
+    /* Tax breakdown rows - shown only when pricing_summary.tax_included == true */
+    .tax-row td {
+      background: #fff !important;
+      color: #083A67 !important;
+      font-weight: 600;
+      font-size: 9px;
+      border-bottom: 1px solid #D2D2D2;
+      padding: 6px 6px;
+      font-family: "SimSun", "宋体", "STSong", sans-serif;
+    }
+
+    .tax-row td:last-child {
+      text-align: right;
+    }
+
     /* Notes section */
     .notes-section {
       margin: 12px 0 10px;
@@ -431,9 +446,19 @@
             <td>{{ "%.2f"|format(item.subtotal) }}</td>
           </tr>
           {% endfor %}
+          {% if pricing_summary.tax_included %}
+          <tr class="tax-row">
+            <td colspan="4">税率 / Tax Rate:</td>
+            <td>{{ pricing_summary.tax_rate }}%</td>
+          </tr>
+          <tr class="tax-row">
+            <td colspan="4">税费 / Tax Amount:</td>
+            <td>{{ quotation.currency }} {{ "%.2f"|format(pricing_summary.tax_amount) }}</td>
+          </tr>
+          {% endif %}
           {% if pricing_summary.total_amount > 0 %}
           <tr class="total-row">
-            <td colspan="4">共计 / Total:</td>
+            <td colspan="4">{% if pricing_summary.tax_included %}总计(含税) / Total (Tax Incl.):{% else %}共计 / Total:{% endif %}</td>
             <td>{{ quotation.currency }} {{ "%.2f"|format(pricing_summary.total_amount) }}</td>
           </tr>
           {% endif %}
