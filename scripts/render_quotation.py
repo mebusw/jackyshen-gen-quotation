@@ -7,6 +7,46 @@ import base64
 from pathlib import Path
 from jinja2 import Environment
 
+def load_env_file(path):
+    """Load a simple KEY=VALUE env file. Missing file -> empty dict."""
+    env = {}
+    path = Path(path)
+    if not path.exists():
+        return env
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        env[key.strip()] = value
+    return env
+
+
+def apply_env(data, env):
+    """Company identity and bank details come from .env, not from the JSON."""
+    if not env:
+        return data
+    company = data.setdefault("company", {})
+    signature = data.setdefault("signature", {})
+    mapping = [
+        (company, "company_name", "QUOTATION_COMPANY_NAME"),
+        (company, "address", "QUOTATION_COMPANY_ADDRESS"),
+        (company, "tel", "QUOTATION_COMPANY_TEL"),
+        (company, "email", "QUOTATION_COMPANY_EMAIL"),
+        (company, "slogan", "QUOTATION_COMPANY_SLOGAN"),
+        (signature, "account_name", "QUOTATION_ACCOUNT_NAME"),
+        (signature, "bank_name", "QUOTATION_BANK_NAME"),
+        (signature, "account_number", "QUOTATION_ACCOUNT_NUMBER"),
+    ]
+    for target, field, env_key in mapping:
+        if env.get(env_key):
+            target[field] = env[env_key]
+    return data
+
+
 def get_base64_image(path):
     """Convert local image to base64 for embedding in HTML."""
     if not path:
@@ -68,6 +108,15 @@ def main():
 
     with open(json_file) as f:
         data = json.load(f)
+
+    skill_dir = Path(__file__).parent.parent
+    env = load_env_file(skill_dir / ".env")
+    if env:
+        apply_env(data, env)
+        print(f"Loaded company/bank identity from {skill_dir / '.env'}")
+    else:
+        print(f"[WARNING] No .env found at {skill_dir / '.env'}; "
+              "company and bank details come from the JSON only.", file=sys.stderr)
 
     html = render_html(data, template_file)
 

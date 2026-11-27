@@ -10,6 +10,24 @@ description: 生成专业PDF报价单、培训提案和商业文档。当用户�
 Usage: `python scripts/render_quotation.py output/quotation_data.json templates/modern/quotation.html output/quotation.pdf `
 中间渲染模版文件和最终输出都必须在当前工作路径下的  `./output`
 
+## 环境准备（首次使用）
+
+在 skill 目录下创建 `.env` 文件，填入公司信息与收款账户（该文件已在 `.gitignore` 中，不会提交到 git）：
+
+```
+QUOTATION_COMPANY_NAME=
+QUOTATION_COMPANY_ADDRESS=
+QUOTATION_COMPANY_TEL=
+QUOTATION_COMPANY_EMAIL=
+QUOTATION_COMPANY_SLOGAN=
+QUOTATION_ACCOUNT_NAME=
+QUOTATION_BANK_NAME=
+QUOTATION_ACCOUNT_NUMBER=
+```
+
+`render_quotation.py` 渲染时会自动读取 `.env`，并覆盖 JSON 中的公司信息与银行账户字段。
+JSON 里无需再重复填写这两组信息。
+
 ## 核心流程
 
 ```
@@ -56,12 +74,10 @@ Logo 位置：**页面右上角**。
 ### 任何类型都要有的必需信息
 
 1. **我司信息**
-   - 公司名称 company_name ("优普丰AI敏捷创新管理咨询")
-   - 地址 company_address ("Room A2207, 333 Suhong Road, Minhang District, Shanghai")
-   - 电话 company_tel ("+86-21-6380-9913")
-   - 邮箱 company_email ("service@uperform.cn")
-   - 口号 company_slogan ("Your AI & Agile Organization Performance Partner")
+   - 公司名称 company_name、地址 address、电话 tel、邮箱 email、口号 slogan
    - 品牌 logo_path（默认填 `logo.png`，脚本会自动在 skill 目录下查找）
+   - ⚠️ 上述公司信息与下方签章信息**统一从 skill 目录下的 `.env` 文件读取**，脚本会自动加载并覆盖 JSON 中的同名字段。
+     `.env` 已列入 `.gitignore`，不会提交到 git。需要改公司抬头或收款账户时改 `.env`，不要写进本文件或 JSON。
 
 2. **客户信息**
    - 客户名称 customer_name
@@ -96,9 +112,9 @@ Logo 位置：**页面右上角**。
 5. **有效期**
    - 有效至 valid_until (默认为当前日期之后的第90天)
 6. **签章信息**
-   - 账户名称 account_name "上海优普丰企业管理有限公司"
-   - 开户行 bank_name "第一银行南京路支行"
-   - 银行账号 account_number "0000"
+   - 账户名称 account_name、开户行 bank_name、银行账号 account_number
+   - ⚠️ 三项均取自 `.env`（`QUOTATION_ACCOUNT_NAME` / `QUOTATION_BANK_NAME` / `QUOTATION_ACCOUNT_NUMBER`），
+     不要在文档、JSON 或本文件中硬编码。
 7. **备注**
    - Please keep the discounted price confidentially to any third party. 
    - 此优惠价请对第三方高度保密。
@@ -176,11 +192,11 @@ CourseModule:
 
 ```python
 CompanyInfo:
-  name: str           # 公司名称
-  address: str        # 地址
-  tel: str            # 电话
-  email: str | None   # 邮箱（可选）
-  slogan: str | None  # 口号（可选）
+  name: str           # 公司名称（取自 .env）
+  address: str        # 地址（取自 .env）
+  tel: str            # 电话（取自 .env）
+  email: str | None   # 邮箱（取自 .env）
+  slogan: str | None  # 口号（取自 .env）
 ```
 
 ### CustomerInfo
@@ -222,9 +238,9 @@ ValidityInfo:
 
 ```python
 SignatureInfo:
-  account_name: str  # 账户名称
-  bank_name: str     # 开户行
-  account_number: str # 银行账号
+  account_name: str  # 账户名称（取自 .env）
+  bank_name: str     # 开户行（取自 .env）
+  account_number: str # 银行账号（取自 .env）
 ```
 
 ### BrandingConfig

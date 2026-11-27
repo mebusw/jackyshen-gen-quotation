@@ -21,6 +21,23 @@ npx skills add https://github.com/mebusw/jackyshen-gen-quotation
 | 培训大纲 | 课程目标 + 大纲模块 + 受众 |
 | 培训方案及报价 | 报价 + 大纲二合一 |
 
+## 环境准备
+
+先在 skill 目录下建一个 `.env`，填好公司抬头和收款账户（`.env` 已在 `.gitignore` 中，不会提交到 git）：
+
+```
+QUOTATION_COMPANY_NAME=
+QUOTATION_COMPANY_ADDRESS=
+QUOTATION_COMPANY_TEL=
+QUOTATION_COMPANY_EMAIL=
+QUOTATION_COMPANY_SLOGAN=
+QUOTATION_ACCOUNT_NAME=
+QUOTATION_BANK_NAME=
+QUOTATION_ACCOUNT_NUMBER=
+```
+
+渲染时会自动读取 `.env`，覆盖 JSON 中的公司信息与银行账户字段——所以生成报价单时不用再重复填这两组信息。
+
 ## 怎么用
 
 直接对 Claude 说：
